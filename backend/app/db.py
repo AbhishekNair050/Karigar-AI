@@ -13,7 +13,10 @@ from sqlalchemy import (
     create_engine,
     event,
     select,
+    text,
 )
+from sqlalchemy.engine import make_url
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,20 +111,41 @@ class Conversation(Base):
 
 
 def connect(url=None):
-    if not url and not os.getenv("DATABASE_URL"):
+    url = url or os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    if os.getenv("VERCEL") and not (url or "").startswith(
+        ("postgres://", "postgresql://", "postgresql+psycopg://")
+    ):
+        raise RuntimeError(
+            "Connect a Postgres database and set DATABASE_URL in Vercel."
+        )
+    if not url:
         (ROOT / "data").mkdir(exist_ok=True)
-    engine = create_engine(
-        url
-        or os.getenv("DATABASE_URL")
-        or "sqlite:///" + (ROOT / "data/workshop.db").as_posix(),
-        connect_args={"check_same_thread": False, "timeout": 20},
-    )
+        url = "sqlite:///" + (ROOT / "data/workshop.db").as_posix()
+    parsed = make_url(url)
+    if parsed.get_backend_name() in ("postgres", "postgresql"):
+        engine = create_engine(
+            parsed.set(drivername="postgresql+psycopg"),
+            poolclass=NullPool,
+            connect_args={"prepare_threshold": None, "connect_timeout": 10},
+        )
+    else:
+        engine = create_engine(
+            parsed, connect_args={"check_same_thread": False, "timeout": 20}
+        )
 
-    @event.listens_for(engine, "connect")
-    def pragmas(connection, _):
-        connection.execute("PRAGMA foreign_keys=ON")
+        @event.listens_for(engine, "connect")
+        def pragmas(connection, _):
+            connection.execute("PRAGMA foreign_keys=ON")
 
     return sessionmaker(engine, expire_on_commit=False)
+
+
+def lock_workshop(db):
+    if db.get_bind().dialect.name == "postgresql":
+        # This single-workshop ledger serializes confirmations across function instances.
+        db.execute(text("SELECT pg_advisory_xact_lock(1418167873)"))
+    else:
+        db.execute(text("BEGIN IMMEDIATE"))
 
 
 def log(db, title, detail, kind, reverse=None, at=None):

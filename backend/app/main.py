@@ -1,9 +1,10 @@
 from contextlib import asynccontextmanager
 import os
+from threading import Lock
 from typing import Literal
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
@@ -11,7 +12,16 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from . import provider, speech
-from .db import ROOT, Base, Conversation, Settings, connect, seed, snapshot
+from .db import (
+    ROOT,
+    Base,
+    Conversation,
+    Settings,
+    connect,
+    lock_workshop,
+    seed,
+    snapshot,
+)
 from .engine import answer, turn
 from .replies import localize
 
@@ -31,18 +41,30 @@ class Workshop(BaseModel):
 
 def make_app(url=None):
     factory = connect(url)
+    initialized = False
+    init_lock = Lock()
+
+    def initialize():
+        nonlocal initialized
+        with init_lock:
+            if initialized:
+                return
+            with factory.begin() as db:
+                lock_workshop(db)
+                Base.metadata.create_all(db.connection())
+                seed(db)
+            initialized = True
 
     @asynccontextmanager
     async def lifespan(_):
-        with factory.begin() as db:
-            db.execute(text("BEGIN IMMEDIATE"))
-            Base.metadata.create_all(db.connection())
-            seed(db)
+        initialize()
         yield
         speech.close_worker()
         factory.kw["bind"].dispose()
 
-    api = FastAPI(title="KarigarAI", lifespan=lifespan)
+    api = FastAPI(
+        title="KarigarAI", lifespan=lifespan, dependencies=[Depends(initialize)]
+    )
     origins = [
         origin.strip().rstrip("/")
         for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
@@ -63,13 +85,17 @@ def make_app(url=None):
         return {
             "status": "ok",
             "mode": "AI enhanced" if provider.enabled() else "Keyless",
-            "transcription": "local-whisper-base",
+            "transcription": "browser-whisper"
+            if os.getenv("VERCEL")
+            else "local-whisper-base",
         }
 
     @api.post("/api/transcribe")
     async def transcribe(
         request: Request, locale: Literal["en-IN", "hi-IN", "mr-IN"] = "en-IN"
     ):
+        if os.getenv("VERCEL"):
+            raise HTTPException(404, "Hosted audio is transcribed in your browser.")
         if request.headers.get("content-type", "").split(";")[0] != "audio/wav":
             raise HTTPException(415, "Please record a WAV clip.")
         audio = bytearray()
@@ -114,7 +140,7 @@ def make_app(url=None):
     @api.post("/api/command")
     def command(body: Command):
         with factory.begin() as db:
-            db.execute(text("BEGIN IMMEDIATE"))
+            lock_workshop(db)
             c = db.get(Conversation, str(body.session_id))
             if not c:
                 c = Conversation(id=str(body.session_id), history=[])
@@ -141,7 +167,7 @@ def make_app(url=None):
         return result
 
     dist = ROOT / "frontend/dist"
-    if dist.is_dir():
+    if not os.getenv("VERCEL") and dist.is_dir():
         api.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
     return api
 
