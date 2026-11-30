@@ -34,7 +34,7 @@ A fresh installation starts with an empty job ledger and zero on-hand quantities
 | Review recent changes | **Activity History** |
 | Continue speaking after each reply | Enable **Hands-free mode** and **Spoken responses** |
 
-Microphone capture requires localhost or HTTPS. Audio is transcribed on the computer running the backend. With the local installation, recording and supported workshop commands work offline after setup.
+Microphone capture requires localhost or HTTPS. On Windows and Docker, audio is transcribed on the computer running the backend. With the local installation, recording and supported workshop commands work offline after setup.
 
 ## Optional Gemini interpretation
 
@@ -52,17 +52,18 @@ Gemini can receive transcript text for interpretation. Whisper handles audio, an
 
 From the repository root, run `docker compose up --build` and open [localhost:8080](http://localhost:8080). The backend image includes the speech model. The named volume `workshop-data` stores the ledger across container restarts. Run `docker compose down` to stop.
 
-## Deploy the frontend to Vercel
+## Deploy as one Vercel project
 
-The Vercel project serves the React interface. It needs a reachable HTTPS FastAPI backend for every workshop operation, including transcription. SQLite and the CPU speech worker run on that persistent backend. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json)
+1. In Vercel, import **AbhishekNair050/Karigar-AI** as one project. Choose **Other** for the framework, **repository root (`.`)** for Root Directory, and leave build settings on their defaults. If you already created a frontend-only project, change its Root Directory to the repository root and remove its Vite preset and build overrides.
+2. In the project dashboard, open **Storage → Create or connect database**, select **Neon Postgres**, and connect it to this project. Check that Vercel has a server-side `DATABASE_URL` or `POSTGRES_URL` for Production. An existing Postgres connection string with TLS also works. Use a separate database or branch for preview deployments if you want previews to have their own ledger.
+3. Optionally set `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-flash-latest`, and `GEMINI_API_KEY` under **Settings → Environment Variables**. The keyless parser works without these. Keep the database URL and API key server-side.
+4. **Deploy** (or redeploy after connecting storage). Visit `/api/health` on your production domain and check for `"status":"ok"`. Open the homepage, send a typed command, select a language, and try the microphone.
 
-1. Deploy the backend container on a host with persistent storage. Use **build context** `backend/`, **Dockerfile** `backend/Dockerfile` (relative to that context: `Dockerfile`), and **container port** `8000`. Mount a writable disk or Docker volume at `/data`. The image uses `DATABASE_URL=sqlite:////data/workshop.db`. Keep one backend instance per ledger.
-2. Give the backend an HTTPS origin. Open `https://YOUR-BACKEND/api/health` and check for `"status": "ok"`. Configure any optional Gemini credentials on this host.
-3. In Vercel, import **AbhishekNair050/Karigar-AI**, select **frontend** as the Root Directory and **Vite** as the framework. Set `VITE_BACKEND_ORIGIN` to the backend HTTPS origin, without `/api`. Apply the variable to each environment you use. Deploy. The included configuration runs `npm ci` and `npm run build`, then serves `dist/`.
-4. Set `FRONTEND_ORIGINS` on the **backend** to the exact Vercel origin, for example `https://your-workshop.vercel.app`, and restart the backend. Use comma-separated origins for a custom domain or a specific preview deployment. Changing `VITE_BACKEND_ORIGIN` requires a new frontend deployment.
-5. Open the Vercel URL, confirm the overview loads, and submit a typed balance or collection query. Then allow microphone access and try a voice command.
+The root configuration builds React and routes requests under `/api/` to FastAPI on the same domain. Tables and the stock catalog are created on the first API request. New hosted workshops start empty. The Windows SQLite ledger remains on your machine.
 
-This is a single shared workshop without sign-in. For real customer records, restrict access to both the interface and the API through your hosting or network access controls. The allowed-origin setting controls browser access and is separate from authentication.
+Hosted voice uses a multilingual Whisper Tiny model in a browser worker. First use downloads the speech runtime and weights from jsDelivr and Hugging Face; keep the tab open while **Loading voice model** is shown. Subsequent recordings reuse the model while the tab is open and can reuse downloaded files from browser cache. Audio stays in the browser. The transcript goes to the workshop API. Windows and Docker installations continue to use the local Whisper base worker.
+
+This is a shared workshop without application sign-in. Restrict deployment access before entering real customer records.
 
 ## Troubleshooting
 
@@ -71,8 +72,8 @@ This is a single shared workshop without sign-in. For real customer records, res
 | Microphone unavailable | Use HTTPS or localhost, allow microphone access, and select the intended input device. |
 | Wrong transcription language | Select the language you are speaking before pressing the mic. |
 | Local model missing | Rerun `.\setup.bat` and restart. On Docker, rebuild the backend image. |
-| Hosted UI opens but the workshop does not load | Check the backend health URL, Vercel build-time backend origin, and backend allowed origins. |
-| Changes disappear after deployment | Check the backend disk mount and SQLite path. |
+| Hosted UI opens but the workshop does not load | Open /api/health, verify that the project root is the repository root and that Postgres is connected, and redeploy after changing environment variables. |
+| Changes disappear after deployment | Check the Postgres database and environment on Vercel, or the disk mount and SQLite path on Docker. |
 
 ## Development checks
 
@@ -86,3 +87,4 @@ Pop-Location
 ```
 
 With the local app running, `backend\.venv\Scripts\python.exe scripts\smoke.py http://127.0.0.1:8000` checks the interface, API health, and ledger summary.
+

@@ -83,8 +83,7 @@ export const dayLabel = (d: string) =>
     timeZone: "Asia/Kolkata",
   });
 export function apiUrl(path: string) {
-  const origin = (import.meta.env.VITE_BACKEND_ORIGIN || "").replace(/\/+$/, "");
-  return origin + "/api/" + path;
+  return "/api/" + path;
 }
 
 export async function api<T>(

@@ -41,6 +41,7 @@ import {
 } from "./types";
 import { translate } from "./i18n";
 import { useVoice } from "./useVoice";
+import { browserSpeech } from "./browserSpeech";
 import "./style.css";
 
 const pages = [
@@ -775,7 +776,7 @@ function App() {
                 ))}
               </div>
               <p className="privacy">
-                Voice clips are transcribed on the workshop server. KarigarAI stores transcripts and drafts
+                {browserSpeech ? "Voice clips are transcribed in this browser." : "Voice clips are transcribed on the workshop server."} KarigarAI stores transcripts and drafts
                 locally on the workshop server. Optional AI extraction sends
                 transcripts to the configured provider.
               </p>

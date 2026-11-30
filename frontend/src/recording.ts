@@ -1,5 +1,4 @@
-// PCM WAV keeps the upload format consistent across browsers.
-function wav(chunks: Float32Array[], rate: number) {
+function resample(chunks: Float32Array[], rate: number) {
   const count = chunks.reduce((total, chunk) => total + chunk.length, 0);
   const samples = new Float32Array(count);
   let offset = 0;
@@ -7,8 +6,22 @@ function wav(chunks: Float32Array[], rate: number) {
     samples.set(chunk, offset);
     offset += chunk.length;
   }
-  const target = Math.min(rate, 16000);
+  const target = 16000;
   const length = Math.floor(count * target / rate);
+  const output = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
+    const start = Math.floor(i * rate / target);
+    const end = Math.max(start + 1, Math.floor((i + 1) * rate / target));
+    let sum = 0;
+    for (let n = start; n < end; n++) sum += samples[n];
+    output[i] = sum / (end - start);
+  }
+  return output;
+}
+
+export function wav(samples: Float32Array) {
+  const length = samples.length;
+  const target = 16000;
   const bytes = new DataView(new ArrayBuffer(44 + length * 2));
   function label(at: number, value: string) {
     Array.from(value).forEach((c, i) => bytes.setUint8(at + i, c.charCodeAt(0)));
@@ -25,13 +38,7 @@ function wav(chunks: Float32Array[], rate: number) {
   bytes.setUint16(34, 16, true);
   label(36, "data");
   bytes.setUint32(40, length * 2, true);
-  for (let i = 0; i < length; i++) {
-    const start = Math.floor(i * rate / target);
-    const end = Math.floor((i + 1) * rate / target);
-    let sum = 0;
-    for (let n = start; n < end; n++) sum += samples[n];
-    bytes.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, sum / (end - start))) * 32767, true);
-  }
+  samples.forEach((x, i) => bytes.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
   return new Blob([bytes.buffer], { type: "audio/wav" });
 }
 
@@ -75,7 +82,7 @@ export async function recordCommand(signal: AbortSignal, onReady: (finish: () =>
       recorder.connect(destination); // Processor output is silent.
       onReady(finish);
     });
-    return wav(chunks, context.sampleRate);
+    return resample(chunks, context.sampleRate);
   } finally {
     stream.getTracks().forEach((track) => track.stop());
     await context?.close();

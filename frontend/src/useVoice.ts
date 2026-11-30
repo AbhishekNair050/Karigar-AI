@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { recordCommand } from "./recording";
+import { recordCommand, wav } from "./recording";
+import { browserSpeech, transcribeInBrowser } from "./browserSpeech";
 import {
   api,
   apiUrl,
@@ -102,15 +103,21 @@ export function useVoice(locale: Locale, refresh: () => Promise<void>) {
     capture.current = controller;
     setPhase("Opening microphone");
     try {
-      const clip = await recordCommand(controller.signal, (finish) => {
+      const samples = await recordCommand(controller.signal, (finish) => {
         finishRecording.current = finish;
         setPhase("Listening");
       });
       controller.signal.throwIfAborted();
       finishRecording.current = null;
       setPhase("Transcribing");
+      if (browserSpeech) {
+        const text = await transcribeInBrowser(samples, locale, controller.signal, setPhase);
+        controller.signal.throwIfAborted();
+        await send(text, true);
+        return;
+      }
       const response = await fetch(apiUrl("transcribe?locale=" + locale), {
-        method: "POST", body: clip, signal: controller.signal,
+        method: "POST", body: wav(samples), signal: controller.signal,
       });
       const result = await response.json();
       if (!response.ok) {

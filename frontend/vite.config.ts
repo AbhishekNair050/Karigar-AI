@@ -1,9 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-if (process.env.VERCEL && !/^https:\/\/[^/\s?#]+\/?$/.test(process.env.VITE_BACKEND_ORIGIN || "")) {
-  throw new Error("Set VITE_BACKEND_ORIGIN to the HTTPS origin of the workshop backend in Vercel.");
-}
 export default defineConfig({
+  define: {
+    "import.meta.env.VITE_BROWSER_SPEECH": JSON.stringify(
+      process.env.VERCEL === "1" || process.env.VITE_BROWSER_SPEECH === "true"
+    ),
+  },
   plugins: [react()],
   server: {
     host: "127.0.0.1",
