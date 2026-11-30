@@ -7,7 +7,7 @@ where npm.cmd >nul 2>&1 || (echo npm is required on PATH. & exit /b 1)
 python -c "import sys; sys.exit(sys.version_info < (3,11))" || goto :fail
 if not exist "backend\.venv\Scripts\python.exe" python -m venv backend\.venv
 if errorlevel 1 goto :fail
-backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt || goto :fail
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-local.txt || goto :fail
 echo Preparing the local multilingual Whisper base model...
 backend\.venv\Scripts\python.exe backend\app\speech.py || goto :fail
 pushd frontend

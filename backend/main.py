@@ -1,4 +1,4 @@
-"""Vercel Python function for all /api routes."""
+"""Vercel FastAPI service for all /api routes."""
 
 import os
 
@@ -11,6 +11,6 @@ if os.getenv("VERCEL") and not (os.getenv("DATABASE_URL") or os.getenv("POSTGRES
     def database_required(path: str):
         raise HTTPException(503, "Connect Postgres, set DATABASE_URL, and redeploy this project.")
 else:
-    from backend.app.main import app
+    from app.main import app
 
 __all__ = ["app"]

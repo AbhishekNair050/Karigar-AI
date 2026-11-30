@@ -54,7 +54,7 @@ From the repository root, run `docker compose up --build` and open [localhost:80
 
 ## Deploy as one Vercel project
 
-1. In Vercel, import **AbhishekNair050/Karigar-AI** as one project. Choose **Other** for the framework, **repository root (`.`)** for Root Directory, and leave build settings on their defaults. If you already created a frontend-only project, change its Root Directory to the repository root and remove its Vite preset and build overrides.
+1. In Vercel, import **AbhishekNair050/Karigar-AI** from `main`. Keep **Root Directory** at `./` and **Application Preset** at **Services**. Use the whole-project Deploy button. The root configuration routes the frontend to `/` and the backend to `/api/*`.
 2. In the project dashboard, open **Storage → Create or connect database**, select **Neon Postgres**, and connect it to this project. Check that Vercel has a server-side `DATABASE_URL` or `POSTGRES_URL` for Production. An existing Postgres connection string with TLS also works. Use a separate database or branch for preview deployments if you want previews to have their own ledger.
 3. Optionally set `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-flash-latest`, and `GEMINI_API_KEY` under **Settings → Environment Variables**. The keyless parser works without these. Keep the database URL and API key server-side.
 4. **Deploy** (or redeploy after connecting storage). Visit `/api/health` on your production domain and check for `"status":"ok"`. Open the homepage, send a typed command, select a language, and try the microphone.

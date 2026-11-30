@@ -1,10 +1,7 @@
 fastapi==0.116.1
-uvicorn==0.35.0
 SQLAlchemy==2.0.43
 pydantic==2.11.7
 httpx==0.28.1
 python-dotenv==1.1.1
-pytest==8.4.1
+psycopg[binary]==3.2.9
 tzdata==2025.2
-faster-whisper==1.2.1
-ctranslate2==4.6.0
