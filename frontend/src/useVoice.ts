@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { recordCommand } from "./recording";
 import {
   api,
+  apiUrl,
   type Card,
   type Locale,
   type Pair,
@@ -108,7 +109,7 @@ export function useVoice(locale: Locale, refresh: () => Promise<void>) {
       controller.signal.throwIfAborted();
       finishRecording.current = null;
       setPhase("Transcribing");
-      const response = await fetch("/api/transcribe?locale=" + locale, {
+      const response = await fetch(apiUrl("transcribe?locale=" + locale), {
         method: "POST", body: clip, signal: controller.signal,
       });
       const result = await response.json();

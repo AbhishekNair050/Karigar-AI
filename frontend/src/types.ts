@@ -82,12 +82,17 @@ export const dayLabel = (d: string) =>
     day: "numeric",
     timeZone: "Asia/Kolkata",
   });
+export function apiUrl(path: string) {
+  const origin = (import.meta.env.VITE_BACKEND_ORIGIN || "").replace(/\/+$/, "");
+  return origin + "/api/" + path;
+}
+
 export async function api<T>(
   url: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
-  const r = await fetch("/api/" + url, {
+  const r = await fetch(apiUrl(url), {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),

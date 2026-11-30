@@ -3,6 +3,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: sqlite:////data/workshop.db
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-}
       AI_PROVIDER: ${AI_PROVIDER:-keyless}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

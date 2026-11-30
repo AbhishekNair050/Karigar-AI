@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
+import os
 from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,6 +43,18 @@ def make_app(url=None):
         factory.kw["bind"].dispose()
 
     api = FastAPI(title="KarigarAI", lifespan=lifespan)
+    origins = [
+        origin.strip().rstrip("/")
+        for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+        if origin.strip()
+    ]
+    if origins:
+        api.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_methods=["GET", "POST", "PATCH"],
+            allow_headers=["Content-Type"],
+        )
 
     @api.get("/api/health")
     def health():
