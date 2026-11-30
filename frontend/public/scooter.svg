@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Workshop drawing of a step-through scooter</title>
+  <desc id="desc">A right-facing scooter in warm silver technical linework, with amber details and wheelbase dimension marks.</desc>
+  <defs>
+    <g id="spoke" stroke="#a8afa6" stroke-width="1.25" stroke-linejoin="round">
+      <path d="m-4-10-5-19q4-3 10-3l1 19"/>
+      <path d="m-1-13-3-16" stroke="#707b74"/>
+    </g>
+    <g id="wheel">
+      <circle r="46" fill="#262b28" stroke="#d3d3bf" stroke-width="2"/>
+      <circle r="42" stroke="#889188" stroke-width="1.1" stroke-dasharray="2 5"/>
+      <circle r="36" stroke="#aab1a3" stroke-width="1.5"/>
+      <circle r="32.5" fill="#202421" stroke="#a4a89a"/>
+      <use href="#spoke"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/>
+      <use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/>
+      <circle r="12.5" fill="#353b35" stroke="#aeb3a7"/><circle r="7.3" stroke="#d3d3bf"/><circle r="3" fill="#aeb3a7"/>
+    </g>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M1 0v5" stroke="#c0c4b5" opacity=".25"/>
+    </pattern>
+    <g id="tick" stroke="#b2b49e" stroke-width="1"><path d="m-4 4 8-8"/></g>
+  </defs>
+  <!-- Construction lines and wheelbase dimension -->
+  <g stroke="#9aa397" opacity=".4" stroke-width=".85">
+    <path d="M35 206h449M97 101v145m299-145v145" stroke-dasharray="8 5 2 5"/>
+    <path d="M97 250v14m299-14v14m-309-8h320"/>
+    <use href="#tick" x="97" y="256"/><use href="#tick" x="396" y="256"/>
+    <path d="M35 159v86m-6 0h15m-15-86h15m399-75h34m-6-13v41" stroke-dasharray="4 3"/>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use href="#wheel" x="97" y="199"/><use href="#wheel" x="396" y="199"/>
+    <!-- Mirrors, handlebar, headlamp and steering column -->
+    <g stroke="#d9dac7" stroke-width="2">
+      <path d="m342 60-7-22-17-11m41 26 7-22 13-7"/>
+      <path d="M300 17q7-6 21 2l3 7-6 4q-16-2-19-8zM380 18q11-7 19-2l-2 7q-6 5-19 5l-3-4z" fill="#343a34"/>
+      <path d="m320 62-21-7-4 3 2 4 24 7" fill="#363a34"/>
+      <path d="M322 57q15-10 31-11l19 5 4 16-10 9-30-2-16-8z" fill="#343a34"/>
+      <path d="m355 51 14 3 2 10-12 3z" fill="#c8c5a8" stroke="#e6dcc3"/>
+      <path d="m326 65 11-5 13 1m-17 13-7 9" stroke="#9ca89c" stroke-width="1.3"/>
+      <path d="M342 76q15-5 22-2 17 29 22 64l-12 18-18-6q1-31-22-66z" fill="#323833"/>
+    </g>
+    <!-- Rear carrier, saddle and tail assembly -->
+    <g stroke="#d2d4bf" stroke-width="1.9">
+      <path d="m51 98 8-10 35 7 2 6m-41-9 35 6"/>
+      <path d="M64 102q3-8 13-9 33-2 71 5 20 4 49 5 12 0 15 8l-4 8-56 1-64-8z" fill="#363b35"/>
+      <path d="M72 102q30-4 70 3 31 5 60 5" stroke="#8c968b" stroke-width="1.1"/>
+      <path d="m56 113-12 10 4 19-6 16 8 16 8-1 5-22 24-25" fill="#2b312d"/>
+      <path d="m52 114 13-6 23 6-11 11-27 7z" fill="#c7834b" stroke="#d9ae7a"/>
+      <path d="m51 118 15-6m-14 11 21-7" stroke="#624e3c" stroke-width="1.1"/>
+    </g>
+    <!-- Body, footwell and front apron -->
+    <path d="M84 113q56 0 119 7l11 13-2 32 14 12h58q15-18 23-45l20-49 9-7 9 2q25 36 26 61l-19 16-22 38q-4 11-18 12H187q-15-1-24-10l-23-24-65-6-22-13-1-15z" fill="#333933" stroke="#d7d7c3" stroke-width="2.3"/>
+    <path d="M66 135q4-11 22-15 76-2 112 9l-9 19q-5 8-17 9l-74-2-32-6z" fill="#373d36" stroke="#aab19e" stroke-width="1.3"/>
+    <path d="M74 139q48 3 97 0l18-6m-18 10 14-4m-118 10 31 9 68 3" stroke="#939f91" stroke-width="1.1"/>
+    <path d="m199 131-9 30 14 19 18 5h65q11-1 17-12l19-37q11-23 17-46" stroke="#a4ad9f" stroke-width="1.45"/>
+    <path d="M211 193h80q9 0 15-10l25-42" stroke="#d3bea0" stroke-width="1.5"/>
+    <path d="m295 175 16-27 9-30-8 13-11 27" fill="url(#hatch)" stroke="#8e9a8e" stroke-width="1"/>
+    <path d="M343 89q15 24 19 49l-10 12m-10-55q10 19 12 32" stroke="#bac1ac" stroke-width="1.2"/>
+    <path d="m345 83 9-3 7 10-10 3z" fill="#c98445" stroke="#e3ae72" stroke-width="1"/>
+    <!-- Engine case, swingarm, side stand and exhaust -->
+    <g stroke="#b3b9a9" stroke-width="1.5">
+      <path d="m106 176 54 1 22 13-3 16-17 6-61-3-15-7 4-16z" fill="#363d36"/>
+      <path d="m130 181 20 1 13 9-9 9-20 1-10-7z" fill="url(#hatch)"/>
+      <path d="m70 197 51 4 18 11-9 10-59-9-10-6z" fill="#343a34"/>
+      <path d="m73 202 47 4 10 6-5 4-53-9z" fill="#454b41"/><path d="m72 206 44 7" stroke="#858f7f"/>
+      <path d="m197 206 7 7-12 26-9 2 5-4z" fill="#373e36"/>
+      <path d="M224 180h53m-44-2h35" stroke-width="1"/>
+      <circle cx="97" cy="198" r="3"/><circle cx="166" cy="197" r="3"/>
+    </g>
+    <!-- Front suspension, mudguard and fasteners -->
+    <path d="m368 148 13-5 18 53-3 7-6-3z" fill="#3a4039" stroke="#d0d3be" stroke-width="1.6"/>
+    <path d="m382 166 10 28m-19-42 8 24" stroke="#c0c6b4" stroke-width="2"/>
+    <path d="M350 166q11-25 37-26 35-3 56 25l1 5q-22-16-45-16-27 0-46 17z" fill="#343a34" stroke="#d5d7c1" stroke-width="1.9"/>
+    <path d="M358 160q33-28 68-4" stroke="#979f8e" stroke-width="1.2"/>
+    <path d="M109 128h23m-22 3h17" stroke="#dfaf78" stroke-width="1.65"/>
+    <circle cx="395" cy="199" r="3.3" fill="#d8d6ba"/>
+  </g>
+</svg>

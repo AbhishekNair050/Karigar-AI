@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">KarigarAI wrench and voice mark</title>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#ffae4c"/>
+  <path fill="#222521" d="M37.4 10.4a10.5 10.5 0 0 0-13.8 12.7L10.5 34.4a3.8 3.8 0 1 0 5.2 5.4l12-13a10.5 10.5 0 0 0 12.7-13.7l-6 6-4.7-1.4-1.2-4.1 5.8-5.4z" transform="translate(0 1) scale(.98)"/>
+  <circle cx="13" cy="36.7" r="1.6" fill="#ffae4c"/>
+  <path d="M7 21h2.2l2.2-5.8 2.5 10.6 2.6-14 2.1 8.3H21" fill="none" stroke="#222521" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
